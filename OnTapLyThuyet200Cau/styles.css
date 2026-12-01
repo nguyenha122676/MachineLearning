@@ -2,8 +2,8 @@
  * nav: top bar app shell · signature: 200-question navigable grid and mastery ledger · states: loading, empty, error, full
  * axes: light/display-condensed/chromatic-green · modes: light+dark · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E5 S5 R5 V4 · weakest: H, 200-cell index rail can compete with active question stem; fixed by holding hairline cells in muted ink while active stem sits under heavy rule */
-@import url("./tokens.css");
-@import url("./base.css");
+@import url("./tokens.css?v=3");
+@import url("./base.css?v=3");
 
 :root {
   --color-accent-tint: oklch(93% 0.032 152);
@@ -16,7 +16,7 @@
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
-[data-mode="dark"] {
+:root[data-mode="dark"] {
   --color-accent-tint: oklch(24% 0.042 152);
   --color-error-tint: oklch(24% 0.048 27);
   --color-error-ink: oklch(78% 0.125 27);
@@ -41,8 +41,12 @@
   }
 }
 
-[data-mode="dark"] body {
+:root[data-mode="dark"] body {
   font-weight: 350;
+}
+
+html {
+  background: var(--color-paper);
 }
 
 body {
