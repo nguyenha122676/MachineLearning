@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
@@ -15,4 +15,44 @@
   --font-display: "Bricolage Grotesque", ui-sans-serif, sans-serif; --font-body: "Source Serif 4", ui-serif, Georgia, serif;
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-heavy: 4px; --shadow-card: none;
   --tracking-display: -0.012em; --display-weight: 800;
+}
+
+[data-mode="light"] {
+  color-scheme: light;
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(15% 0.010 86);
+  --color-paper-2: oklch(19% 0.011 86);
+  --color-paper-3: oklch(23% 0.012 84);
+  --color-ink: oklch(93% 0.009 280);
+  --color-ink-2: oklch(81% 0.010 280);
+  --color-muted: oklch(67% 0.010 75);
+  --color-rule: oklch(29% 0.010 85);
+  --color-rule-2: oklch(50% 0.010 80);
+  --color-accent: oklch(60% 0.105 152);
+  --color-accent-ink: oklch(14% 0.010 152);
+  --color-focus: oklch(64% 0.115 152);
+  --color-error: oklch(65% 0.155 27);
+  --color-success: oklch(62% 0.105 150);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --color-paper: oklch(15% 0.010 86);
+    --color-paper-2: oklch(19% 0.011 86);
+    --color-paper-3: oklch(23% 0.012 84);
+    --color-ink: oklch(93% 0.009 280);
+    --color-ink-2: oklch(81% 0.010 280);
+    --color-muted: oklch(67% 0.010 75);
+    --color-rule: oklch(29% 0.010 85);
+    --color-rule-2: oklch(50% 0.010 80);
+    --color-accent: oklch(60% 0.105 152);
+    --color-accent-ink: oklch(14% 0.010 152);
+    --color-focus: oklch(64% 0.115 152);
+    --color-error: oklch(65% 0.155 27);
+    --color-success: oklch(62% 0.105 150);
+  }
 }

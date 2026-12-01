@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "ml_quiz_200_v1";
+  const THEME_KEY = "ml_quiz_theme_v1";
   const LETTERS = ["A", "B", "C", "D"];
   const LEVEL_META = {
     nhan_biet: { label: "Nhận biết", hard: false },
@@ -103,6 +104,7 @@
       statDone: document.getElementById("stat-done"),
       statCorrect: document.getElementById("stat-correct"),
       statWrong: document.getElementById("stat-wrong"),
+      btnTheme: document.getElementById("btn-theme"),
       btnReshuffle: document.getElementById("btn-reshuffle"),
       filterWeek: document.getElementById("filter-week"),
       filterLevel: document.getElementById("filter-level"),
@@ -140,6 +142,37 @@
 
     if (window.matchMedia("(max-width: 60rem)").matches && el.railDetails) {
       el.railDetails.open = false;
+    }
+
+    function getEffectiveMode() {
+      const explicit = document.documentElement.dataset.mode;
+      if (explicit === "dark" || explicit === "light") return explicit;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function updateThemeButton() {
+      if (!el.btnTheme) return;
+      const isDark = getEffectiveMode() === "dark";
+      el.btnTheme.textContent = isDark ? "Chế độ sáng" : "Chế độ tối";
+      el.btnTheme.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
+
+    if (el.btnTheme) {
+      el.btnTheme.addEventListener("click", () => {
+        const next = getEffectiveMode() === "dark" ? "light" : "dark";
+        document.documentElement.dataset.mode = next;
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (_) {
+          // ignore storage failure
+        }
+        updateThemeButton();
+      });
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        if (mq.addEventListener) mq.addEventListener("change", updateThemeButton);
+      }
+      updateThemeButton();
     }
 
     el.filterWeek.value = filters.week;
