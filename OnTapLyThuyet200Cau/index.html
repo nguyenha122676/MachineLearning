@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn tập 200 câu lý thuyết Học máy (Tuần 1 đến 8)</title>
+  <meta name="description" content="Bộ 200 câu trắc nghiệm lý thuyết Học máy từ Tuần 1 đến Tuần 8 theo 4 mức độ, chấm đáp án tức thì kèm giải thích và chức năng trộn lại đề.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container app-header-inner">
+      <div class="brand-block">
+        <h1 class="app-title">Học máy 200 câu</h1>
+        <p class="app-subtitle">Lý thuyết Tuần 1 đến Tuần 8 qua bốn mức độ nhận thức</p>
+      </div>
+
+      <div class="header-controls">
+        <dl class="score-strip" aria-label="Tiến độ làm bài">
+          <div class="stat-item">
+            <dt class="stat-label">Đã làm</dt>
+            <dd class="stat-value num" id="stat-done">0/200</dd>
+          </div>
+          <div class="stat-item">
+            <dt class="stat-label">Trả lời đúng</dt>
+            <dd class="stat-value stat-value--good num" id="stat-correct">0</dd>
+          </div>
+          <div class="stat-item">
+            <dt class="stat-label">Trả lời sai</dt>
+            <dd class="stat-value stat-value--bad num" id="stat-wrong">0</dd>
+          </div>
+        </dl>
+
+        <button type="button" class="btn btn--secondary" id="btn-reshuffle">Trộn lại đề</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="filter-bar" aria-label="Bộ lọc câu hỏi">
+    <div class="container filter-inner">
+      <div class="filter-fields">
+        <div class="field">
+          <label for="filter-week">Chủ đề theo tuần</label>
+          <select id="filter-week" class="select-input">
+            <option value="all">Tất cả 8 tuần (200 câu)</option>
+            <option value="1">Tuần 1: K-NN hồi quy &amp; OLS</option>
+            <option value="2">Tuần 2: Naive Bayes</option>
+            <option value="3">Tuần 3: K-NN &amp; Logistic Regression</option>
+            <option value="4">Tuần 4: Softmax đa lớp</option>
+            <option value="5">Tuần 5: Giảm chiều PCA</option>
+            <option value="6">Tuần 6: Giảm chiều LDA</option>
+            <option value="7">Tuần 7: Perceptron PLA &amp; Pocket</option>
+            <option value="8">Tuần 8: ANN / MLP &amp; Backprop</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-level">Mức độ nhận thức</label>
+          <select id="filter-level" class="select-input">
+            <option value="all">Tất cả mức độ (200)</option>
+            <option value="nhan_biet">Nhận biết (60)</option>
+            <option value="thong_hieu">Thông hiểu (60)</option>
+            <option value="van_dung_thap">Vận dụng thấp (50)</option>
+            <option value="van_dung_cao">Vận dụng cao (30)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-status">Trạng thái làm bài</label>
+          <select id="filter-status" class="select-input">
+            <option value="all">Tất cả câu</option>
+            <option value="unanswered">Chưa làm</option>
+            <option value="wrong">Đã làm sai</option>
+            <option value="correct">Đã làm đúng</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="filter-status" id="filter-summary" role="status" aria-live="polite">Đang hiển thị 200 câu</p>
+    </div>
+  </section>
+
+  <div class="status-banner" id="undo-banner" hidden role="status" aria-live="polite">
+    <div class="container status-banner-inner">
+      <p id="undo-text">Đã trộn lại thứ tự câu hỏi và các phương án để làm lại từ đầu.</p>
+      <button type="button" class="btn btn--secondary" id="btn-undo">Hoàn tác trộn</button>
+    </div>
+  </div>
+
+  <div class="status-banner status-banner--error" id="error-banner" hidden role="alert">
+    <div class="container status-banner-inner">
+      <p id="error-text">Không nạp được ngân hàng câu hỏi. Hãy kiểm tra đủ bốn file dữ liệu câu hỏi trong cùng thư mục.</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="status-banner status-banner--error">
+      <div class="container status-banner-inner">
+        <p>Trình duyệt đang tắt JavaScript nên không thể nạp bộ 200 câu hỏi. Hãy bật JavaScript rồi tải lại trang.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <main class="container workspace-main">
+    <div class="workspace-grid">
+      <section class="question-pane" aria-label="Khu vực làm câu hỏi">
+        <div id="question-stage">
+          <div class="question-meta">
+            <p class="question-counter" id="question-counter">Câu 1 / 200</p>
+            <div class="meta-tags">
+              <span class="tag tag--week" id="tag-week">Tuần 1</span>
+              <span class="tag tag--topic" id="tag-topic">Chủ đề</span>
+              <span class="tag tag--level" id="tag-level">Nhận biết</span>
+            </div>
+          </div>
+
+          <p class="question-stem" id="question-stem">Đang nạp câu hỏi đầu tiên…</p>
+
+          <div class="options-list" id="options-list" role="group" aria-label="Bốn phương án lựa chọn"></div>
+
+          <section class="explanation-well" id="explanation-well" hidden aria-live="polite">
+            <div class="explanation-head">
+              <h2 class="explanation-verdict" id="explanation-verdict">Chính xác</h2>
+              <p class="explanation-answer" id="explanation-answer">Đáp án đúng: A</p>
+            </div>
+            <p class="explanation-body" id="explanation-body"></p>
+          </section>
+
+          <nav class="question-nav" aria-label="Điều hướng giữa các câu hỏi">
+            <div class="nav-actions">
+              <button type="button" class="btn btn--secondary" id="btn-prev">Câu trước</button>
+              <button type="button" class="btn btn--primary" id="btn-next">Câu tiếp</button>
+            </div>
+            <p class="shortcut-note">Phím tắt: A, B, C, D hoặc 1 đến 4 để chọn, phím mũi tên trái phải để chuyển câu</p>
+          </nav>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <h2>Không có câu nào khớp bộ lọc hiện tại</h2>
+          <p id="empty-reason">Thử mở rộng sang tuần khác hoặc bỏ lọc trạng thái để tiếp tục luyện tập.</p>
+          <button type="button" class="btn btn--primary" id="btn-clear-filters">Xóa bộ lọc</button>
+        </div>
+      </section>
+
+      <aside class="rail-panel" aria-label="Mục lục câu hỏi và thống kê mức độ">
+        <details id="rail-details" open>
+          <summary class="rail-summary">
+            <h2 class="rail-heading">Bảng 200 câu</h2>
+            <span class="rail-hint" id="rail-count-note">Bấm ô để nhảy câu</span>
+          </summary>
+
+          <div class="rail-legend">
+            <span class="legend-swatch"><span class="legend-box legend-box--current"></span>Đang xem</span>
+            <span class="legend-swatch"><span class="legend-box legend-box--ok"></span>Đúng</span>
+            <span class="legend-swatch"><span class="legend-box legend-box--err"></span>Sai</span>
+            <span class="legend-swatch"><span class="legend-box"></span>Chưa làm</span>
+          </div>
+
+          <div class="nav-grid" id="nav-grid" role="navigation" aria-label="Danh sách nhảy nhanh câu hỏi"></div>
+
+          <h3 class="breakdown-heading">Tiến độ theo mức độ</h3>
+          <table class="breakdown-table">
+            <thead>
+              <tr>
+                <th>Mức độ</th>
+                <th class="num">Đúng</th>
+                <th class="num">Tổng</th>
+              </tr>
+            </thead>
+            <tbody id="level-breakdown-body">
+              <tr><td>Nhận biết</td><td class="num" id="lv-nb-ok">0</td><td class="num" id="lv-nb-tot">60</td></tr>
+              <tr><td>Thông hiểu</td><td class="num" id="lv-th-ok">0</td><td class="num" id="lv-th-tot">60</td></tr>
+              <tr><td>Vận dụng thấp</td><td class="num" id="lv-vdt-ok">0</td><td class="num" id="lv-vdt-tot">50</td></tr>
+              <tr><td>Vận dụng cao</td><td class="num" id="lv-vdc-ok">0</td><td class="num" id="lv-vdc-tot">30</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <script src="./questions_w1_w2.js"></script>
+  <script src="./questions_w3_w4.js"></script>
+  <script src="./questions_w5_w6.js"></script>
+  <script src="./questions_w7_w8.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
